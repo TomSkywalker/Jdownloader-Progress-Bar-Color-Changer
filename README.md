@@ -1,65 +1,142 @@
-# JDownloader 2 Progress Bar Color Changer
+# JDownloader Progress Bar Color Changer
 
-Change the **download-list progress bar fill** to any RGB HEX color, independently of table text, without installing a theme.
+Customize the download progress bar color in **JDownloader 2** using your own RGB/HEX color.
 
-**No JDownloader binaries are distributed.** The tool patches the user's locally installed `JDownloader.jar`.
+This project patches `JDownloader.jar` to change the progress bar color displayed in JDownloader's download table.
 
-## Quick start (Windows)
+## Features
 
-1. Install **Python 3.8+** (ensure `py` works in PowerShell).
-2. Download this repository (Code → Download ZIP) and extract it.
-3. **Close JDownloader completely**, including the system tray icon.
-4. Open **PowerShell as Administrator** in the extracted folder (Administrator required if JDownloader is under Program Files).
-5. Run:
+- 🎨 Set any custom HEX color.
+- 🖥️ Supports the latest JDownloader renderer structure targeted by the patcher.
+- 🔄 Change the color again by running the script with a different HEX value.
+- 💾 Automatically creates a timestamped backup of the original JAR.
+- 🛡️ Validates the modified JAR before replacing the original.
+- ⚡ Simple PowerShell interface.
+- 🐍 Uses Python 3 for Java bytecode modification.
+- ❌ Refuses to patch unexpected bytecode rather than blindly modifying the JAR.
 
-   ```powershell
-   py -3 .\scripts\change_progress_color.py --color "#64B5F6"
-   ```
+## Requirements
 
-6. Restart JDownloader.
+- Windows 10 / Windows 11
+- JDownloader 2
+- Python 3
+- Administrator privileges
+- JDownloader must be completely closed before patching.
 
-Choose another color by running the same command with a different HEX code after closing JDownloader.
+## Installation
 
-### Custom installation directory
+1. Download both script files from this repository:
+   - `Change-JDownloaderProgressColor-LATEST.ps1`
+   - `Change-JDownloaderProgressColor.py`
+2. Place both files in the same folder.
+3. Make sure Python 3 is installed and accessible through `py` or `python`.
+4. Close JDownloader completely, including its system tray process.
+
+## Usage
+
+Open PowerShell **as Administrator**, navigate to the JDownloader installation directory and run:
 
 ```powershell
-py -3 .\scripts\change_progress_color.py --color "#00D4FF" --jd-dir "D:\Apps\JDownloader"
+.\Change-JDownloaderProgressColor-LATEST.ps1 -Color "#35A7FF"
 ```
+
+Replace `#35A7FF` with your preferred HEX color.
 
 ### Examples
 
 | Color | HEX |
-| --- | --- |
-| Light blue | `#64B5F6` |
-| Cyan | `#00D4FF` |
-| Deep sky blue | `#00BFFF` |
-| Green | `#00E676` |
-| Orange | `#FFB74D` |
+|---|---|
+| Blue | `#35A7FF` |
+| Green | `#00FF00` |
+| Red | `#FF0000` |
+| Purple | `#9932CC` |
+| Orange | `#FF8C00` |
+| White | `#FFFFFF` |
+| Cyan | `#00FFFF` |
 
-## Compatibility and safety
+### Custom JDownloader installation directory
 
-- **Version-specific:** Supports the original renderer class from the tested November 2026 JDownloader build and its matching patched variant. Other JDownloader versions are **not yet supported**; the script refuses unknown class versions.
-- A timestamped backup is made before replacing `JDownloader.jar`.
-- The patched JAR is written to a temporary file and ZIP-tested before replacement.
-- Updates may overwrite the modification; rerun only if the new version is supported.
-- This is an **unofficial community project**, not affiliated with JDownloader.
-- Test first on a backed-up installation; no guarantee is made for other environments.
+If JDownloader is installed somewhere other than the default directory:
 
-## Restore
+```powershell
+.\Change-JDownloaderProgressColor-LATEST.ps1 -Color "#35A7FF" -JdDir "D:\JDownloader"
+```
+
+## How It Works
+
+The Python patcher modifies the Java bytecode of:
+
+```text
+org/appwork/swing/exttable/renderercomponents/RendererProgressBar.class
+```
+
+It injects instructions into the renderer constructor to set the desired foreground color using Java's `java.awt.Color`.
+
+The patcher:
+
+1. Opens `JDownloader.jar`.
+2. Locates the progress bar renderer class.
+3. Checks the expected constructor bytecode.
+4. Injects the custom RGB color.
+5. Rebuilds the JAR.
+6. Validates the resulting archive.
+7. Creates a timestamped backup.
+8. Replaces the original JAR.
+
+## Backups and Restoration
+
+Before replacing the original JAR, the script creates a backup:
+
+```text
+JDownloader.jar.bak-color-YYYYMMDD-HHMMSS
+```
+
+To restore the original JAR:
 
 1. Close JDownloader.
-2. Find the backup printed by the script, e.g. `JDownloader.jar.backup-...`.
-3. Rename the current `JDownloader.jar` to something else and copy the backup back as `JDownloader.jar`.
-4. Restart JDownloader.
+2. Rename the current `JDownloader.jar` to something like `JDownloader-patched.jar`.
+3. Rename your backup to `JDownloader.jar`.
 
-## How it works
+Alternatively, use the original backup created before the first patch.
 
-The tool checks the SHA-256 of the `RendererProgressBar.class` entry inside the installed JAR. For the supported stock class, it applies a minimal binary delta to add a `getForeground()` override that returns the chosen `java.awt.Color`. For a previously patched supported class, it updates the RGB operands. It does not distribute JDownloader class files or a modified JAR.
+## Troubleshooting
 
-## Contributing
+### Access denied / PermissionError
 
-To support another JDownloader release, open an issue with the renderer class SHA-256, Java version, and JDownloader build information. **Do not upload proprietary JARs without permission.** Any additional binary patches must be reviewed and tested against their exact class version.
+Make sure:
+- JDownloader is completely closed.
+- PowerShell is running as Administrator.
+- No other process is accessing `JDownloader.jar`.
+
+### Python not found
+
+Install Python 3 and ensure the Python launcher (`py`) or `python.exe` is available in PATH.
+
+### Unsupported renderer bytecode
+
+JDownloader updates can change Java bytecode structures. The patcher checks the expected constructor instructions and refuses to modify an unexpected structure.
+
+A future JDownloader update may require adapting the patcher.
+
+### Changes are not visible
+
+Restart JDownloader after successfully applying the patch.
+
+A JDownloader update may replace the modified JAR, requiring the patch to be applied again.
+
+## Disclaimer
+
+This project is an unofficial modification for JDownloader 2.
+
+- Use at your own risk.
+- Always keep a backup of your original JAR.
+- The modification may be overwritten by JDownloader updates.
+- No affiliation with or endorsement by JDownloader or AppWork GmbH is implied.
 
 ## License
 
-MIT applies to the original scripts and documentation only. JDownloader retains its own licenses.
+MIT License (see `LICENSE`).
+
+---
+
+**Enjoy customizing your JDownloader progress bar!**
