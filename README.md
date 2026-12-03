@@ -37,7 +37,7 @@ This project patches `JDownloader.jar` to change the progress bar color displaye
 Open PowerShell **as Administrator**, navigate to the JDownloader installation directory and run:
 
 ```powershell
-.\Change-JDownloaderProgressColor-LATEST.ps1 -Color "#35A7FF"
+& "C:\Program Files\JDownloader\Change-JDownloaderProgressColor-fixed.ps1" "#FFB74D"
 ```
 
 Replace `#35A7FF` with your preferred HEX color.
